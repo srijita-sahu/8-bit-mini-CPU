@@ -1,0 +1,71 @@
+`timescale 1ns / 1ps
+
+module tb_reg_file;
+    reg clk;
+    reg we;
+    reg [1:0] wr_addr;
+    reg [1:0] rd_addr;
+    reg [7:0] wd;
+    wire [7:0] rd;
+
+    // Instantiate Unit Under Test
+    reg_file uut (
+        .clk(clk),
+        .we(we),
+        .wr_addr(wr_addr),
+        .rd_addr(rd_addr),
+        .wd(wd),
+        .rd(rd)
+    );
+
+    // 10ns clock period
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk;
+    end
+
+    initial begin
+        $dumpfile("reg_file_tb.vcd");
+        $dumpvars(0, tb_reg_file);
+
+        // Initialize inputs
+        we = 0;
+        wr_addr = 2'b00;
+        rd_addr = 2'b00;
+        wd = 8'h00;
+
+        $display("Time\t we\t wr_addr\t wd\t rd_addr\t rd");
+        $display("-------------------------------------------------------");
+
+        // Test 1: Attempt to write to register 0 (should stay 0)
+        @(negedge clk);
+        we = 1; wr_addr = 2'b00; wd = 8'hAA; rd_addr = 2'b00;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %b\t\t %h\t %b\t\t %h", $time, we, wr_addr, wd, rd_addr, rd);
+
+        // Test 2: Write 8'h5A to register 1 and read it back
+        @(negedge clk);
+        we = 1; wr_addr = 2'b01; wd = 8'h5A; rd_addr = 2'b01;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %b\t\t %h\t %b\t\t %h", $time, we, wr_addr, wd, rd_addr, rd);
+
+        // Test 3: Write 8'h3C to register 2
+        @(negedge clk);
+        we = 1; wr_addr = 2'b10; wd = 8'h3C; rd_addr = 2'b10;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %b\t\t %h\t %b\t\t %h", $time, we, wr_addr, wd, rd_addr, rd);
+
+        // Test 4: Write enable low (should NOT overwrite register 1)
+        @(negedge clk);
+        we = 0; wr_addr = 2'b01; wd = 8'hFF; rd_addr = 2'b01;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %b\t\t %h\t %b\t\t %h", $time, we, wr_addr, wd, rd_addr, rd);
+
+        // Test 5: Asynchronous read switch to register 2 without clock edge
+        rd_addr = 2'b10; #1;
+        $display("%0t\t %b\t %b\t\t %h\t %b\t\t %h", $time, we, wr_addr, wd, rd_addr, rd);
+
+        $display("-------------------------------------------------------");
+        $finish;
+    end
+endmodule

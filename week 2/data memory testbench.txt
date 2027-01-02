@@ -1,0 +1,68 @@
+`timescale 1ns / 1ps
+
+module tb_data_mem;
+    reg clk;
+    reg we;
+    reg [7:0] addr;
+    reg [7:0] wd;
+    wire [7:0] rd;
+
+    // Instantiate Unit Under Test
+    data_mem uut (
+        .clk(clk),
+        .we(we),
+        .addr(addr),
+        .wd(wd),
+        .rd(rd)
+    );
+
+    // 10ns clock period
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk;
+    end
+
+    initial begin
+        $dumpfile("data_mem_tb.vcd");
+        $dumpvars(0, tb_data_mem);
+
+        // Initialize inputs
+        we = 0;
+        addr = 8'h00;
+        wd = 8'h00;
+
+        $display("Time\t we\t addr\t wd\t rd\t Test");
+        $display("-------------------------------------------------------");
+
+        // Test 1: Write 8'hA5 to address 8'h10
+        @(negedge clk);
+        we = 1; addr = 8'h10; wd = 8'hA5;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %h\t %h\t %h\t Write 0xA5 to 0x10", $time, we, addr, wd, rd);
+
+        // Test 2: Write 8'h3C to address 8'h20
+        @(negedge clk);
+        we = 1; addr = 8'h20; wd = 8'h3C;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %h\t %h\t %h\t Write 0x3C to 0x20", $time, we, addr, wd, rd);
+
+        // Test 3: Write enable low (should NOT overwrite 0x10)
+        @(negedge clk);
+        we = 0; addr = 8'h10; wd = 8'hFF;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %h\t %h\t %h\t WE=0 protect 0x10", $time, we, addr, wd, rd);
+
+        // Test 4: Asynchronous read switch to 0x20 without a clock edge
+        addr = 8'h20; #1;
+        $display("%0t\t %b\t %h\t %h\t %h\t Async read 0x20", $time, we, addr, wd, rd);
+
+        // Test 5: Overwrite 0x10 with 8'h7E when WE is high
+        @(negedge clk);
+        we = 1; addr = 8'h10; wd = 8'h7E;
+        @(posedge clk); #1;
+        $display("%0t\t %b\t %h\t %h\t %h\t Overwrite 0x10", $time, we, addr, wd, rd);
+
+        $display("-------------------------------------------------------");
+        $finish;
+    end
+endmodule

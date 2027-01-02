@@ -1,0 +1,18 @@
+module data_mem (
+    input clk,
+    input we,          // Write enable
+    input [7:0] addr,  // Memory address
+    input [7:0] wd,    // Write data
+    output [7:0] rd    // Read data
+);
+    reg [7:0] mem [255:0];
+
+    // Asynchronous read
+    assign rd = mem[addr];
+
+    // Synchronous write on the clock edge
+    always @(posedge clk) begin
+        if (we)
+            mem[addr] <= wd;
+    end
+endmodule

@@ -1,0 +1,57 @@
+`timescale 1ns/1ps
+
+module tb_program_counter;
+    reg clk;
+    reg reset;
+    reg pc_write;
+    reg [7:0] next_pc;
+    wire [7:0] pc_out;
+
+    // Instantiate the Design Under Test (DUT)
+    program_counter uut (
+        .clk(clk),
+        .reset(reset),
+        .pc_write(pc_write),
+        .next_pc(next_pc),
+        .pc_out(pc_out)
+    );
+
+    // Generate clock: 10ns period (toggles every 5ns)
+    initial clk = 0;
+    always #5 clk = ~clk;
+
+    initial begin
+        // Setup waveform dump for EPWave / GTKWave
+        $dumpfile("dump.vcd");
+        $dumpvars(0, tb_program_counter);
+
+        // Print signal changes in the console
+        $monitor("t=%0t | reset=%b | pc_write=%b | next_pc=%h | pc_out=%h",
+                 $time, reset, pc_write, next_pc, pc_out);
+
+        // 1. Apply reset
+        reset = 1;
+        pc_write = 0;
+        next_pc = 8'h00;
+        #12;              // Wait past a clock edge
+
+        // 2. Release reset and let PC increment normally
+        reset = 0;
+        #40;              // Expect pc_out: 01 -> 02 -> 03 -> 04
+
+        // 3. Test jump / branch (load next_pc = 0x0A)
+        pc_write = 1;
+        next_pc = 8'h0A;
+        #10;              // Expect pc_out: 0A
+
+        // 4. Resume normal increment from 0x0A
+        pc_write = 0;
+        #30;              // Expect pc_out: 0B -> 0C -> 0D
+
+        // 5. Test reset again mid-operation
+        reset = 1;
+        #10;              // Expect pc_out: 00
+
+        $finish;
+    end
+endmodule

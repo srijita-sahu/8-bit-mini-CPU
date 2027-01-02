@@ -1,0 +1,43 @@
+`timescale 1ns / 1ps
+
+module tb_inst_mem;
+    reg [7:0] addr;
+    wire [7:0] inst;
+
+    // Instantiate Unit Under Test
+    inst_mem uut (
+        .addr(addr),
+        .inst(inst)
+    );
+
+    initial begin
+        $dumpfile("inst_mem_tb.vcd");
+        $dumpvars(0, tb_inst_mem);
+
+        $display("Time\t addr (hex)\t inst (hex)");
+        $display("-----------------------------------");
+
+        // Test addresses loaded from program.hex
+        addr = 8'h00; #10;
+        $display("%0t\t %h\t\t %h", $time, addr, inst);
+
+        addr = 8'h01; #10;
+        $display("%0t\t %h\t\t %h", $time, addr, inst);
+
+        addr = 8'h02; #10;
+        $display("%0t\t %h\t\t %h", $time, addr, inst);
+
+        addr = 8'h03; #10;
+        $display("%0t\t %h\t\t %h", $time, addr, inst);
+
+        addr = 8'h04; #10;
+        $display("%0t\t %h\t\t %h", $time, addr, inst);
+
+        // Uninitialized address (expected xx unless padded in program.hex)
+        addr = 8'h05; #10;
+        $display("%0t\t %h\t\t %h", $time, addr, inst);
+
+        $display("-----------------------------------");
+        $finish;
+    end
+endmodule

@@ -1,0 +1,50 @@
+`timescale 1ns / 1ps
+
+module tb_alu;
+    // Testbench signals
+    reg [7:0] a;
+    reg [7:0] b;
+    reg [2:0] alu_sel;
+    wire [7:0] alu_out;
+
+    // Instantiate the ALU (Unit Under Test)
+    alu uut (
+        .a(a),
+        .b(b),
+        .alu_sel(alu_sel),
+        .alu_out(alu_out)
+    );
+
+    initial begin
+        // Setup waveform dump for EDA Playground / GTKWave
+        $dumpfile("alu_tb.vcd");
+        $dumpvars(0, tb_alu);
+
+        // Print header
+        $display("Time\t alu_sel\t a\t b\t alu_out\t Op");
+        $display("-------------------------------------------------------");
+
+        // Test 1: Addition (15 + 10 = 25)
+        a = 8'd15; b = 8'd10; alu_sel = 3'b000; #10;
+        $display("%0t\t %b\t\t %0d\t %0d\t %0d\t\t ADD", $time, alu_sel, a, b, alu_out);
+
+        // Test 2: Subtraction (20 - 8 = 12)
+        a = 8'd20; b = 8'd8; alu_sel = 3'b001; #10;
+        $display("%0t\t %b\t\t %0d\t %0d\t %0d\t\t SUB", $time, alu_sel, a, b, alu_out);
+
+        // Test 3: Bitwise AND (1100_1010 & 1010_1100 = 1000_1000 -> 8'h88)
+        a = 8'b1100_1010; b = 8'b1010_1100; alu_sel = 3'b010; #10;
+        $display("%0t\t %b\t\t %h\t %h\t %h\t\t AND", $time, alu_sel, a, b, alu_out);
+
+        // Test 4: Default case (should output 0)
+        a = 8'd50; b = 8'd25; alu_sel = 3'b111; #10;
+        $display("%0t\t %b\t\t %0d\t %0d\t %0d\t\t DEFAULT", $time, alu_sel, a, b, alu_out);
+
+        // Test 5: Overflow edge case in ADD (255 + 1 = 0 in 8-bit)
+        a = 8'd255; b = 8'd1; alu_sel = 3'b000; #10;
+        $display("%0t\t %b\t\t %0d\t %0d\t %0d\t\t ADD (overflow)", $time, alu_sel, a, b, alu_out);
+
+        $display("-------------------------------------------------------");
+        $finish;
+    end
+endmodule

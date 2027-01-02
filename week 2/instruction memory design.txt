@@ -1,0 +1,15 @@
+module inst_mem (
+    input [7:0] addr,
+    output [7:0] inst
+);
+    // 256 bytes of memory, each 8 bits wide
+    reg [7:0] mem [255:0];
+
+    initial begin
+        // Loads hex values from a file named program.hex
+        $readmemh("program.hex", mem);
+    end
+
+    // Asynchronous read for fetching instructions
+    assign inst = mem[addr];
+endmodule

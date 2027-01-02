@@ -1,0 +1,15 @@
+module alu (
+    input [7:0] a,
+    input [7:0] b,
+    input [2:0] alu_sel,     // Operation selector
+    output reg [7:0] alu_out
+);
+    always @(*) begin
+        case (alu_sel)
+            3'b000: alu_out = a + b; // Addition
+            3'b001: alu_out = a - b; // Subtraction
+            3'b010: alu_out = a & b; // Bitwise AND
+            default: alu_out = 8'h00;
+        endcase
+    end
+endmodule
